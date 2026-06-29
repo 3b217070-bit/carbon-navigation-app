@@ -1,4 +1,4 @@
-# 綠途智選：低碳智慧出行導航 App
+<img width="1080" height="2400" alt="map" src="https://github.com/user-attachments/assets/6920659c-0be2-4cf9-b72b-e8fa09a91648" /># 綠途智選：低碳智慧出行導航 App
 
 > 結合導航與碳足跡管理的跨平台行動應用程式
 > 國立勤益科技大學 資訊工程系 學生實務專題
@@ -25,7 +25,7 @@
 
 | 路線與碳排 | 減碳存摺 | 購車比較 |
 |:---:|:---:|:---:|
-| ![地圖](screenshots/map.png) | ![存摺](screenshots/passbook.png) | ![比較](screenshots/compare.png) |
+| <img width="1080" height="2400" alt="map" src="https://github.com/user-attachments/assets/6bc7e37a-975c-4e35-8232-557e73026eee" /> | <img width="1080" height="2400" alt="passbook" src="https://github.com/user-attachments/assets/dbd0a519-1711-4836-b0f7-702d150bde3c" /> | <img width="1080" height="2400" alt="compare" src="https://github.com/user-attachments/assets/c51d312c-6cc7-407f-b780-39f36ef44ad0" /> |
 
 > 截圖待補。可在 GitHub 網頁編輯 README 時直接拖曳圖片上傳，或將圖片放入 `screenshots/` 資料夾。
 
