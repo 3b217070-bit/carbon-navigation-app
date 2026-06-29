@@ -1,0 +1,42 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python *)",
+      "Bash(pip install *)",
+      "Bash(cd /d D:\\\\flutter_projects)",
+      "Bash(dart analyze *)",
+      "Bash(cd \"C:\\\\Users\\\\User\\\\AppData\\\\Roaming\\\\Claude\\\\local-agent-mode-sessions\\\\skills-plugin\\\\2851c8ff-3a8a-4d7d-a707-0b0ed66f131d\\\\9ca507cb-b40f-405f-b0e5-bb15c3b22cb5\\\\skills\\\\docx\" && python scripts/office/unpack.py \"C:\\\\Users\\\\User\\\\Desktop\\\\專題進度報告\\\\陳緯帆、林柏翰專題進度報告20260506.docx\" \"C:\\\\Users\\\\User\\\\Desktop\\\\專題進度報告\\\\unpacked3\" 2>&1 | python -c \"import sys; sys.stdout.buffer.write\\(sys.stdin.buffer.read\\(\\)\\)\")",
+      "Bash(python3 -c ' *)",
+      "Bash(flutter analyze *)",
+      "Bash(grep -v \"^$\\\\|newer versions\\\\|dependencies\\\\|pub outdated\")",
+      "Bash(flutter pub *)",
+      "Skill(anthropic-skills:xlsx)",
+      "Skill(anthropic-skills:xlsx:*)",
+      "Bash(dir \"C:\\\\Users\\\\User\\\\Desktop\\\\新增資料夾\\\\耗能證明106年1月核發資料\")",
+      "Bash(python3 \"C:\\\\Users\\\\User\\\\Desktop\\\\build_excel.py\")",
+      "Bash(python3 -m pip install openpyxl --quiet)",
+      "Bash(python3 -c \"import openpyxl; print\\('OK', openpyxl.__version__\\)\")",
+      "Bash(powershell *)",
+      "Bash(dart run -e ' *)",
+      "Bash(dart run *)",
+      "Bash(dir D:\\\\flutter_projects\\\\assets *)",
+      "Bash(dir D:\\\\flutter_projects\\\\lib *)",
+      "PowerShell(python -c \"import json; data=json.load\\(open\\('D:/flutter_projects/assets/car.json', encoding='utf-8'\\)\\); print\\(f'car.json OK - {len\\(data\\)} 筆資料'\\)\")",
+      "PowerShell(python -c \"import json; data=json.load\\(open\\('D:/flutter_projects/assets/motorcycle.json', encoding='utf-8'\\)\\); print\\(f'motorcycle.json OK - {len\\(data\\)} 筆資料'\\)\")",
+      "Skill(anthropic-skills:pdf)",
+      "Skill(anthropic-skills:pdf:*)",
+      "Bash(python3 -m pip install pypdf --quiet)",
+      "Skill(anthropic-skills:pptx)",
+      "Skill(anthropic-skills:pptx:*)",
+      "Bash(cd \"C:\\\\Users\\\\User\\\\AppData\\\\Roaming\\\\Claude\\\\local-agent-mode-sessions\\\\skills-plugin\\\\2851c8ff-3a8a-4d7d-a707-0b0ed66f131d\\\\9ca507cb-b40f-405f-b0e5-bb15c3b22cb5\\\\skills\\\\pptx\" && python scripts/office/unpack.py \"C:\\\\Users\\\\User\\\\Downloads\\\\導航與碳排分析系統專題簡報.pptx\" \"C:\\\\Users\\\\User\\\\Downloads\\\\pptx_unpacked\" 2>&1)",
+      "Bash(extract-text \"C:\\\\Users\\\\User\\\\Downloads\\\\導航與碳排分析系統專題簡報.pptx\")",
+      "Bash(ls \"C:\\\\Users\\\\User\\\\Downloads\\\\pptx_unpacked\\\\ppt\\\\slides\\\\\" | head -30)",
+      "Bash(ls \"C:/Users/User/Downloads/\"*.pptx 2>&1)",
+      "PowerShell(flutter analyze *)",
+      "Bash(Get-Content \"D:/flutter_projects/lib/pages/map_page.dart\")",
+      "Bash(Measure-Object -Line)",
+      "Bash(Select-Object -ExpandProperty Lines)",
+      "Bash(flutter test *)"
+    ]
+  }
+}
