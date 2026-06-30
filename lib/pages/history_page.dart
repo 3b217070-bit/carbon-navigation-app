@@ -72,6 +72,16 @@ class _HistoryPageState extends State<HistoryPage>
   int _weekOffset = 0;
   int _monthOffset = 0;
 
+  static String _vehicleEmoji(String category) {
+    if (category.contains('機車') || category.contains('電動機車')) return '🛵';
+    if (category.contains('公車')) return '🚌';
+    if (category.contains('捷運')) return '🚇';
+    if (category.contains('台鐵')) return '🚆';
+    if (category.contains('高鐵')) return '🚅';
+    if (category.contains('腳踏車')) return '🚲';
+    return '🚗';
+  }
+
   @override
   void initState() {
     super.initState();
@@ -174,29 +184,7 @@ class _HistoryPageState extends State<HistoryPage>
     return result;
   }
 
-  // ── ② 碳排等級 ────────────────────────────────────────────────────────────
-
-  String _carbonGrade(double carbonKg, double distanceKm) {
-    if (distanceKm == 0) return '-';
-    final ratio = carbonKg / distanceKm;
-    if (ratio <= 0.03) return 'A+';
-    if (ratio <= 0.07) return 'A';
-    if (ratio <= 0.12) return 'B';
-    if (ratio <= 0.18) return 'C';
-    return 'D';
-  }
-
-  Color _gradeColor(String grade) {
-    switch (grade) {
-      case 'A+': return Colors.green.shade700;
-      case 'A':  return Colors.green;
-      case 'B':  return Colors.orange;
-      case 'C':  return Colors.deepOrange;
-      default:   return Colors.red;
-    }
-  }
-
-  // ── ③ 交通工具顏色 ────────────────────────────────────────────────────────
+  // ── ② 交通工具顏色 ────────────────────────────────────────────────────────
 
   Color _vehicleBarColor(String vehicleName) {
     if (vehicleName.contains('腳踏') || vehicleName.contains('步行')) {
@@ -271,7 +259,7 @@ class _HistoryPageState extends State<HistoryPage>
             return _buildEmpty();
           }
           final all = snapshot.data!.docs
-              .map((d) => d.data() as Map<String, dynamic>)
+              .map((d) => {...d.data() as Map<String, dynamic>, 'docId': d.id})
               .toList();
           return TabBarView(
             controller: _tabController,
@@ -306,74 +294,135 @@ class _HistoryPageState extends State<HistoryPage>
             : '${data['origin']} ➔ ${data['destination']}';
         final accentColor = isManual ? Colors.orange : Colors.green;
 
-        return Card(
-          elevation: 2,
-          margin: const EdgeInsets.symmetric(vertical: 6),
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          child: ListTile(
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            leading: CircleAvatar(
-              backgroundColor: accentColor.withOpacity(0.15),
-              child: Icon(
-                isManual ? Icons.edit_note : Icons.eco,
-                color: accentColor,
-              ),
+        return Dismissible(
+          key: Key(data['docId'] as String),
+          direction: DismissDirection.endToStart,
+          background: Container(
+            alignment: Alignment.centerRight,
+            padding: const EdgeInsets.only(right: 20),
+            margin: const EdgeInsets.symmetric(vertical: 6),
+            decoration: BoxDecoration(
+              color: Colors.red,
+              borderRadius: BorderRadius.circular(12),
             ),
-            title: Row(
+            child: const Column(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                if (isManual)
-                  Container(
-                    margin: const EdgeInsets.only(right: 6),
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: Colors.orange.shade100,
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: const Text('手動',
-                        style: TextStyle(
-                            fontSize: 10,
-                            color: Colors.orange,
-                            fontWeight: FontWeight.bold)),
-                  ),
-                Expanded(
-                  child: Text(
-                    titleText,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.bold, fontSize: 15),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
+                Icon(Icons.delete_outline, color: Colors.white, size: 28),
+                SizedBox(height: 4),
+                Text('刪除', style: TextStyle(color: Colors.white, fontSize: 12)),
               ],
             ),
-            subtitle: Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('🚗 ${data['vehicle']}'),
-                  Text(
-                      '📏 ${(data['distance_km'] ?? 0.0).toStringAsFixed(2)} km　🕒 $formatted'),
+          ),
+          confirmDismiss: (_) async {
+            return await showDialog<bool>(
+              context: context,
+              builder: (ctx) => AlertDialog(
+                title: const Text('刪除紀錄'),
+                content: Text('確定要刪除「$titleText」這筆紀錄嗎？\n此動作無法復原。'),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(ctx, false),
+                    child: const Text('取消'),
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.pop(ctx, true),
+                    style: TextButton.styleFrom(foregroundColor: Colors.red),
+                    child: const Text('刪除'),
+                  ),
                 ],
               ),
-            ),
-            trailing: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  '${(data['carbon_kg'] ?? 0.0).toStringAsFixed(2)} kg',
-                  style: TextStyle(
-                      color: accentColor,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16),
+            );
+          },
+          onDismissed: (_) async {
+            final uid = FirebaseAuth.instance.currentUser?.uid;
+            if (uid == null) return;
+            await FirebaseFirestore.instance
+                .collection('users')
+                .doc(uid)
+                .collection('navigation_history')
+                .doc(data['docId'] as String)
+                .delete();
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('已刪除「$titleText」'),
+                  backgroundColor: Colors.red[700],
+                  behavior: SnackBarBehavior.floating,
+                  duration: const Duration(seconds: 3),
                 ),
-                const Text('CO₂',
-                    style: TextStyle(color: Colors.grey, fontSize: 12)),
-              ],
+              );
+            }
+          },
+          child: Card(
+            elevation: 2,
+            margin: const EdgeInsets.symmetric(vertical: 6),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            child: ListTile(
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              leading: CircleAvatar(
+                backgroundColor: accentColor.withOpacity(0.15),
+                child: Icon(
+                  isManual ? Icons.edit_note : Icons.eco,
+                  color: accentColor,
+                ),
+              ),
+              title: Row(
+                children: [
+                  if (isManual)
+                    Container(
+                      margin: const EdgeInsets.only(right: 6),
+                      padding:
+                          const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: Colors.orange.shade100,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: const Text('手動',
+                          style: TextStyle(
+                              fontSize: 10,
+                              color: Colors.orange,
+                              fontWeight: FontWeight.bold)),
+                    ),
+                  Expanded(
+                    child: Text(
+                      titleText,
+                      style: const TextStyle(
+                          fontWeight: FontWeight.bold, fontSize: 15),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+              subtitle: Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('${_vehicleEmoji(data['vehicle'] as String? ?? '')} ${data['model_name'] ?? data['vehicle']}'),
+                    Text(
+                        '📏 ${(data['distance_km'] ?? 0.0).toStringAsFixed(2)} km　🕒 $formatted'),
+                  ],
+                ),
+              ),
+              trailing: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    '${(data['carbon_kg'] ?? 0.0).toStringAsFixed(2)} kg',
+                    style: TextStyle(
+                        color: accentColor,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16),
+                  ),
+                  const Text('CO₂',
+                      style: TextStyle(color: Colors.grey, fontSize: 12)),
+                ],
+              ),
             ),
           ),
         );
@@ -574,49 +623,23 @@ class _HistoryPageState extends State<HistoryPage>
     );
   }
 
-  // ② 碳排等級徽章加在總碳排卡右上角
   Widget _buildSummaryRow(_PeriodStats s) {
-    final grade = _carbonGrade(s.totalCarbon, s.totalDistance);
-    final gradeColor = _gradeColor(grade);
-
     return Row(
       children: [
         Expanded(
-          child: Stack(
-            children: [
-              _summaryCard('總碳排', s.totalCarbon.toStringAsFixed(2),
-                  'kg CO₂', Colors.green, Icons.eco),
-              if (grade != '-')
-                Positioned(
-                  top: 8,
-                  right: 8,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 7, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: gradeColor,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      grade,
-                      style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold),
-                    ),
-                  ),
-                ),
-            ],
-          ),
+          child: _summaryCard('總碳排', s.totalCarbon.toStringAsFixed(2),
+              'kg CO₂', Colors.green, Icons.eco),
         ),
         const SizedBox(width: 8),
         Expanded(
-            child: _summaryCard('總里程', s.totalDistance.toStringAsFixed(1),
-                'km', Colors.blue, Icons.route)),
+          child: _summaryCard('總里程', s.totalDistance.toStringAsFixed(1),
+              'km', Colors.blue, Icons.route),
+        ),
         const SizedBox(width: 8),
         Expanded(
-            child: _summaryCard(
-                '出行次數', '${s.tripCount}', '次', Colors.orange, Icons.directions_car)),
+          child: _summaryCard(
+              '出行次數', '${s.tripCount}', '次', Colors.orange, Icons.directions_car),
+        ),
       ],
     );
   }

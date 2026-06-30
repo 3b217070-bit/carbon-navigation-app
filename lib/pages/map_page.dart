@@ -212,6 +212,7 @@ class _MapPageState extends ConsumerState<MapPage> {
       permission = await Geolocator.requestPermission();
       if (permission == LocationPermission.denied) return;
     }
+    if (mounted) setState(() => _destinationController.text = '正在定位...');
     final position = await Geolocator.getCurrentPosition(
       locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
     );
@@ -219,13 +220,13 @@ class _MapPageState extends ConsumerState<MapPage> {
     final loc = LatLng(position.latitude, position.longitude);
     setState(() {
       _selectedDestination = loc;
-      _destinationController.text = '目前位置';
       _updateMarker(const MarkerId("destination"), loc, "目的地", BitmapDescriptor.hueRed);
     });
-    ref.read(mapStateProvider.notifier).setDestination(loc, '目前位置');
-    if (_currentLocation != null) {
-      _getDirections(_currentLocation!, loc);
-    }
+    if (_currentLocation != null) _getDirections(_currentLocation!, loc);
+    final locationName = await _placesService.getLocationName(loc);
+    if (!mounted) return;
+    setState(() => _destinationController.text = locationName);
+    ref.read(mapStateProvider.notifier).setDestination(loc, locationName);
   }
 
   Future<void> _getCurrentLocation() async {
@@ -235,23 +236,29 @@ class _MapPageState extends ConsumerState<MapPage> {
       if (permission == LocationPermission.denied) return;
     }
 
-    Position position = await Geolocator.getCurrentPosition(
+    if (mounted) setState(() => _originController.text = '正在定位...');
+
+    final position = await Geolocator.getCurrentPosition(
       locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
     );
 
     if (!mounted) return;
+    final loc = LatLng(position.latitude, position.longitude);
     setState(() {
-      _currentLocation = LatLng(position.latitude, position.longitude);
-      _originController.text = "目前位置";
-      _updateMarker(const MarkerId("current"), _currentLocation!, "出發地", BitmapDescriptor.hueAzure);
+      _currentLocation = loc;
+      _updateMarker(const MarkerId("current"), loc, "出發地", BitmapDescriptor.hueAzure);
     });
-    ref.read(mapStateProvider.notifier).setOrigin(_currentLocation!, "目前位置");
 
-    if (_mapController != null && _currentLocation != null) {
+    if (_mapController != null) {
       _mapController!.animateCamera(
-        CameraUpdate.newCameraPosition(CameraPosition(target: _currentLocation!, zoom: 15)),
+        CameraUpdate.newCameraPosition(CameraPosition(target: loc, zoom: 15)),
       );
     }
+
+    final locationName = await _placesService.getLocationName(loc);
+    if (!mounted) return;
+    setState(() => _originController.text = locationName);
+    ref.read(mapStateProvider.notifier).setOrigin(loc, locationName);
   }
 
   void _updateMarker(MarkerId id, LatLng position, String title, double hue) {

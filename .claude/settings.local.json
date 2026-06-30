@@ -36,7 +36,20 @@
       "Bash(Get-Content \"D:/flutter_projects/lib/pages/map_page.dart\")",
       "Bash(Measure-Object -Line)",
       "Bash(Select-Object -ExpandProperty Lines)",
-      "Bash(flutter test *)"
+      "Bash(flutter test *)",
+      "Bash(git commit -q -m 'Initial commit: 綠途智選 carbon navigation app *)",
+      "Bash(echo \"commit 完成，exit=$?\")",
+      "Bash(git branch *)",
+      "Bash(git remote *)",
+      "Bash(git config *)",
+      "Bash(git push *)",
+      "Bash(git ls-remote *)",
+      "Bash(cat secrets.env.example)",
+      "Bash(grep -iE \"applicationId|minSdk|compileSdk\" android/app/build.gradle.kts)",
+      "Bash(git add *)",
+      "Bash(git commit -q -m 'Add project README *)",
+      "Bash(git commit -q -m '新增減碳存摺左滑刪除紀錄功能與交通工具圖示 *)",
+      "Bash(echo \"commit exit=$?\")"
     ]
   }
 }
